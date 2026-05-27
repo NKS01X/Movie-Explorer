@@ -19,6 +19,10 @@ export class LRUCache<K, V> {
     this.tail = null;
   }
 
+  has(key: K): boolean {
+    return this.cache.has(key);
+  }
+
   get(key: K): V | undefined {
     if (!this.cache.has(key)) {
       return undefined; // undefined is safer in TS than 'null as any'
@@ -70,5 +74,9 @@ export class LRUCache<K, V> {
         this.tail = this.tail.prev; // update tail
       }
     }
+  }
+
+  size(): number {
+    return this.cache.size;
   }
 }

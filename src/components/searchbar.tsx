@@ -4,12 +4,14 @@ import { useDispatch } from "react-redux";
 import { AppDispatch } from "../app/store";
 import { setMovies } from "../movie/movieslice";
 import { MovieDetails } from "../movie/types/movietypes";
+import { LRUCache } from "../movie/utils/lru_cache";
 
 const OMDB_API_KEY = import.meta.env.VITE_OMDB_API_KEY;
 const OMDB_BASE_URL = "https://www.omdbapi.com/";
 
 // Persistent cache across component renders
-const cache = new Map<string, MovieDetails[]>();
+// const cache = new Map<string, MovieDetails[]>();
+const cache = new LRUCache<string, MovieDetails[]>(50); // Cache with capacity of 50 entries
 
 // Example API calls:
 // Search: http://www.omdbapi.com/?apikey={API_KEY}&s=Inception
@@ -79,7 +81,7 @@ export const SearchBar = () => {
           setError("No movies found with valid data");
           dispatch(setMovies([]));
         } else {
-          cache.set(query, validMovies);
+          cache.put(query, validMovies);
           console.log(`💾 Cached "${query}" - ${validMovies.length} movies stored`);
           dispatch(setMovies(validMovies));
         }
